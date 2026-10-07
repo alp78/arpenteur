@@ -472,3 +472,30 @@ def test_a_policy_refusal_still_says_so(no_mx) -> None:
     assert provider.calls == 0, "the policy must prevent the call, not follow it"
     assert any("policy" in t["why"] for t in hunt.tried)
     assert hunt.outcome == "partial"
+
+
+def test_the_search_fallback_does_not_reinstate_another_firms_address():
+    """What the page rejected, the hearsay branch must not file.
+
+    Rotbach Immobilien GmbH of Düdingen: the search found `rotmakler.example`,
+    its page was read, and its two `suivi.example` addresses were set aside as
+    belonging to a third company. The fallback for an unreadable page then
+    filed them anyway, which is the one outcome `own_domain_only` exists to
+    prevent: a gap is a gap, a wrong address is acted on by a mail merge.
+    """
+    mine, theirs = reach.own_domain_only(
+        ["julie@suivi.example", "rotmakler@suivi.example"], "rotmakler.example"
+    )
+    assert mine == []
+    assert len(theirs) == 2
+
+    # The firm's own address among other people's survives the same filter.
+    mine, theirs = reach.own_domain_only(
+        ["info@rotmakler.example", "julie@suivi.example"], "rotmakler.example"
+    )
+    assert mine == ["info@rotmakler.example"]
+    assert theirs == ["julie@suivi.example"]
+
+    # A subdomain is still the firm's own.
+    mine, _ = reach.own_domain_only(["info@mail.rotmakler.example"], "rotmakler.example")
+    assert mine == ["info@mail.rotmakler.example"]
