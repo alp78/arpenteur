@@ -27,7 +27,7 @@ Une application mobile destinée aux états des lieux de logements en Suisse.
 
 ## L'expéditeur
 
-PERINGER, ingénieur informatique.
+Nadia Voirol, ingénieur informatique.
 """
 
 BRIEF_GAPS = """# Brief d'approche Limen
