@@ -194,7 +194,7 @@ def portfolio(rows: list[Row], total_projects: int, upcoming: int) -> str:
         "a region and a set of legal forms, and a client does not have to be "
         "inside either.</p>"
         "<label for='uid'>Swiss UID</label>"
-        "<input id='uid' name='uid' placeholder='CHE-103.895.771' required>"
+        "<input id='uid' name='uid' placeholder='CHE-100.000.011' required>"
         "<span class='hint'>On any company's page at zefix.ch, and on its "
         "letterhead. Dots and dashes optional.</span>"
         '<div><button class="primary">Fetch and add</button></div></form>'

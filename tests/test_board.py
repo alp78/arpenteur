@@ -102,7 +102,7 @@ def test_the_board_filters_the_way_the_survey_does(conn) -> None:
     conn.commit()
     assert len(store.board(conn, canton="VD")) == 2
     assert [r["name"] for r in store.board(conn, canton="GE")] == ["Clinique du Léman"]
-    assert [r["name"] for r in store.board(conn, q="Bois")] == ["Fondation Clair-Logis"]
+    assert [r["name"] for r in store.board(conn, q="Clair")] == ["Fondation Clair-Logis"]
 
 
 def test_taking_a_company_off_the_board_keeps_what_is_known(conn) -> None:

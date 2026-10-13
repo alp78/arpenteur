@@ -42,7 +42,7 @@ def conn(settings) -> Connection:
     connection = db.open_db(settings.database_url)
     db.upsert_company(
         connection,
-        {"uid": "CHE103895771", "name": "Fondation Clair-Logis", "canton": "VD",
+        {"uid": "CHE100000011", "name": "Fondation Clair-Logis", "canton": "VD",
          "legal_seat": "Lausanne", "legal_form_label": "Fondation",
          "status": "ACTIVE", "purpose": "Venir en aide à toute personne défavorisée.",
          "hydrated": True, "method": "zefix"},
@@ -360,7 +360,7 @@ def test_the_calendar_leaves_the_running_record_alone(client, conn) -> None:
 
 def test_a_bad_uid_says_what_one_looks_like(client) -> None:
     reply = client.post("/clients/import", data={"uid": "12345"}, follow_redirects=True)
-    assert "CHE-103.895.771" in reply.text
+    assert "CHE-100.000.011" in reply.text
 
 
 def test_the_client_section_cannot_send_either(client, conn) -> None:
@@ -373,3 +373,12 @@ def test_the_client_section_cannot_send_either(client, conn) -> None:
     # The two wave routes are the only ones allowed to: see test_console.py.
     assert not [p for p in routes
                 if ("send" in p or "smtp" in p) and p not in TRANSMITTING]
+
+
+def test_a_budget_that_is_not_a_number_is_refused_not_a_crash(client) -> None:
+    from urllib.parse import unquote
+
+    reply = client.post("/client/1/projects", data={"name": "Audit", "budget": "abc"},
+                        follow_redirects=False)
+    assert reply.status_code == 303
+    assert "not an amount" in unquote(reply.headers["location"])

@@ -363,7 +363,7 @@ yes, and it is a different job: a client has projects, a project has a history,
 and the history has to survive an audit rather than merely jog a memory.
 
 ```bash
-uv run arpenteur import CHE-103.895.771 --client   # a client the survey never saw
+uv run arpenteur import CHE-100.000.011 --client   # a client the survey never saw
 uv run arpenteur console                           # then Clients, Calendar
 ```
 

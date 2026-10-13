@@ -248,8 +248,8 @@ def search_companies(
     hyphen and the letter you got wrong.
 
     A UID is matched as a prefix on the digits alone rather than as a
-    substring, for the same reason: `CHE-103.895.771`, `CHE103895771` and
-    `103895771` are the same identifier typed three ways, and comparing the
+    substring, for the same reason: `CHE-100.000.011`, `CHE100000011` and
+    `100000011` are the same identifier typed three ways, and comparing the
     normalised form is both correct and indexable.
 
     Results are ordered by similarity when there is a query. Without it the
