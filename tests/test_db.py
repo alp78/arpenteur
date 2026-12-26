@@ -66,6 +66,38 @@ def test_an_edited_migration_is_caught_rather_than_skipped(db_path: str) -> None
         conn.close()
 
 
+def test_a_file_whose_comments_were_reworded_is_recognised(db_path: str) -> None:
+    """A database migrated before the names left the comments holds the digest
+    of the old text. It opens as before and its record moves to the new one."""
+    import hashlib
+
+    from arpenteur.kernel import db as kernel
+    from arpenteur.kernel import modules
+
+    dirs = modules.load(modules.AVAILABLE).migration_dirs()
+    present = {
+        hashlib.sha256(path.read_bytes()).hexdigest()[:16]: (module, version)
+        for module, folder in dirs
+        for version, _name, path in kernel.migration_files(folder)
+    }
+    assert set(kernel.REWORDED) <= set(present), "a digest here matches no file"
+
+    conn = db.connect(db_path)
+    try:
+        for now, before in kernel.REWORDED.items():
+            conn.execute(
+                "UPDATE kernel.migration SET digest = %s"
+                " WHERE module = %s AND version = %s", (before, *present[now])
+            )
+        conn.commit()
+        assert kernel.migrate(conn, dirs) == []
+        held = {row["digest"] for row in conn.execute("SELECT digest FROM kernel.migration")}
+        assert set(kernel.REWORDED) <= held
+        assert not held & set(kernel.REWORDED.values())
+    finally:
+        conn.close()
+
+
 def test_upsert_preserves_first_seen_and_purpose(db_path: Path) -> None:
     conn = db.open_db(db_path)
 

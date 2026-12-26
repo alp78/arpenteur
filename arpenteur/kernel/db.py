@@ -189,6 +189,27 @@ EXTENSIONS = ("postgis", "pg_trgm", "unaccent")
 
 NUMBERED = re.compile(r"^(\d+)_([a-z0-9_]+)\.sql$")
 
+# Files whose comments were reworded after they had been applied, as the digest
+# of the file now -> the digest it was first applied under. The names of real
+# people and firms were taken out of the comments on 26.12.2026 and not one
+# statement changed, so a database migrated before that day holds the same
+# schema. It is recognised here and its record brought up to date, where any
+# other difference is still refused.
+REWORDED = {
+    "eafbb14a014217e6": "e03fb5c079e0c9ca",  # clients 0001_crm
+    "cd66ebbc41919620": "a002478ed02b7b61",  # geo 0001_geo
+    "298e6d72160dd2b2": "192f53a2e039c795",  # sales 0001_commercial
+    "b4b049fdcc5e5b25": "31a95dcf91ac9e74",  # sales 0003_invoice_reference
+    "a64b63768b22cf14": "8f6458b8b0a3ef55",  # scout 0005_party
+    "27a29ddfbb25c8cd": "b25cd7fdfacf0ae2",  # scout 0014_contact_verified
+    "43a576dbdd2f6ad7": "2c02f52aa34b825a",  # scout 0015_draft_target
+}
+
+
+def same_schema(applied: str, current: str) -> bool:
+    """Whether a file applied under one digest is the file that has the other."""
+    return applied == current or REWORDED.get(current) == applied
+
 
 def ensure_extensions(conn: Connection) -> list[str]:
     """Install what every module may rely on.
@@ -252,12 +273,19 @@ def migrate(conn: Connection, dirs: Iterable[tuple[str, Path]]) -> list[str]:
             body = path.read_text(encoding="utf-8")
             digest = hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
             if version in seen:
-                if seen[version] != digest:
+                if not same_schema(seen[version], digest):
                     raise RuntimeError(
                         f"{module} migration {version:04d}_{name} has changed "
                         f"since it was applied ({seen[version]} -> {digest}). "
                         "Migrations are immutable once run; add a new one."
                     )
+                if seen[version] != digest:
+                    conn.execute(
+                        "UPDATE kernel.migration SET digest = %s"
+                        " WHERE module = %s AND version = %s",
+                        (digest, module, version),
+                    )
+                    conn.commit()
                 continue
             try:
                 conn.execute(body)

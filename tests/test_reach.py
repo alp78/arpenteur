@@ -571,6 +571,10 @@ def test_a_stop_keeps_the_companies_already_settled(monkeypatch, settings, conn)
     assert settled == 1, "the first company commits, the second is never touched"
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[1] / "scripts" / "limen_hunt.py").is_file(),
+    reason="the operator's own scripts stay out of the repository",
+)
 def test_the_worker_notices_a_module_edited_under_it(tmp_path, monkeypatch) -> None:
     """`source_watch` is the production `stop_when`, and it is worth a test of
     its own because the fault it guards against is silent by nature."""

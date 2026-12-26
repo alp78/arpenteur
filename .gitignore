@@ -42,3 +42,9 @@ tests/test_classify_*.py
 
 # Local editor and agent settings.
 .claude/
+
+# Working material that names real people and firms: prospect sheets, sorting
+# runs, handover notes, audits and task lists. None of it is needed to run the
+# application, and none of it ever belongs in the repository.
+_scratch/
+tasks/

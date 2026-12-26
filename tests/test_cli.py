@@ -15,7 +15,9 @@ from arpenteur.commands import scout as scout_commands
 from arpenteur.stages import campaign as campaign_stage
 
 
-def test_fixture_source_uses_its_own_database(tmp_path, monkeypatch, build_settings) -> None:
+def test_fixture_source_uses_its_own_database(
+    pg_url, tmp_path, monkeypatch, build_settings
+) -> None:
     config = build_settings(tmp_path)
     monkeypatch.setattr(common, "load_settings", lambda: config)
     args = cli.build_parser().parse_args(["source", "zefix", "--fixture"])

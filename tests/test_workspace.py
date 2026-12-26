@@ -348,6 +348,17 @@ def test_a_workspace_from_an_older_build_is_accepted():
     assert workspace.check_compatible(_manifest(behind)) == []
 
 
+def test_a_workspace_exported_before_the_comments_were_reworded_is_accepted():
+    from arpenteur.kernel import db as kernel
+
+    before = {
+        module: {v: kernel.REWORDED.get(digest, digest) for v, digest in versions.items()}
+        for module, versions in workspace._known_digests().items()
+    }
+    assert before != workspace._known_digests()
+    assert workspace.check_compatible(_manifest(before)) == []
+
+
 def test_a_module_this_build_lacks_is_refused():
     mine = workspace._known_digests()
     extra = {k: dict(v) for k, v in mine.items()}

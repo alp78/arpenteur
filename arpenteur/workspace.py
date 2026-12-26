@@ -509,7 +509,7 @@ def check_compatible(manifest: Manifest) -> list[str]:
                     f"{module} migration {int(version):04d} is in the workspace "
                     f"but not in this build, so the workspace is newer"
                 )
-            elif mine[version] != digest:
+            elif not kernel_db.same_schema(digest, mine[version]):
                 problems.append(
                     f"{module} migration {int(version):04d} differs: the "
                     f"workspace has {digest}, this build has {mine[version]}"

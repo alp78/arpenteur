@@ -101,6 +101,10 @@ def test_one_byte_changes_the_digest(tmp_path: Path) -> None:
     assert T.digest(T.load(folder, root=tmp_path).values()) != before
 
 
+@pytest.mark.skipif(
+    not (ROOT / "templates" / "limen").is_dir(),
+    reason="the operator's own templates stay out of the repository",
+)
 @pytest.mark.parametrize("language", ["fr", "de", "it"])
 def test_the_limen_templates_parse_as_they_stand(language: str) -> None:
     found = T.load(ROOT / "templates" / "limen", root=ROOT)
