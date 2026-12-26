@@ -63,4 +63,4 @@ Before the first campaign:
 - keep the weekly export encrypted and off the machine
 - answer a request from a person named in the data from the database itself: every row about them can be found by name, and the suppression of an address is one click
 
-The licence under which Arpenteur is provided is in the file `LICENSE` at the root of the project.
+Arpenteur is published under the Apache 2.0 licence, in the file `LICENSE` at the root of the project. The licence covers the software and grants no right to the data and the services it reads.

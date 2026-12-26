@@ -107,7 +107,7 @@ def test_api_key_mode_without_a_key_fails(cli) -> None:
 def test_subscription_without_the_cli_names_the_install(no_cli) -> None:
     """A missing CLI is the likely first failure, so it must not read as an
     auth problem: nothing is wrong with the account."""
-    with pytest.raises(RuntimeError, match="npm install -g @anthropic-ai/claude-code"):
+    with pytest.raises(RuntimeError, match="claude.ai/install.sh"):
         llm.get_provider(settings("subscription", None))
 
 
@@ -140,7 +140,7 @@ def test_auto_with_no_credential_explains_both_options(no_cli) -> None:
     with pytest.raises(RuntimeError) as exc:
         llm.get_provider(settings("auto", None))
     assert "ANTHROPIC_API_KEY" in str(exc.value)
-    assert "claude-code" in str(exc.value)
+    assert "claude.ai/install.sh" in str(exc.value)
 
 
 # --- the transport, as it is run ---------------------------------------------------

@@ -10,7 +10,7 @@ Allow half an hour the first time. Nothing here needs an account other than the 
 
 ## The operating system
 
-Arpenteur is developed under Linux and run daily under Windows through WSL2. The steps differ only in how Docker and a terminal are obtained.
+The steps differ only in how Docker and a terminal are obtained.
 
 **Linux**
 
@@ -18,7 +18,7 @@ Install Docker Engine with the compose plugin from your distribution, and add yo
 
 **macOS**
 
-Install Docker Desktop from docker.com and start it once. The terminal is the one the system ships. Homebrew is the easiest way to install uv and Node, and the commands below use it.
+Install Docker Desktop from docker.com and start it once. The terminal is the one the system ships. On a Mac with an Apple chip, Docker mentions the `linux/amd64` platform when it starts the database: the PostGIS image exists for that platform only, and Docker Desktop translates it.
 
 **Windows**
 
@@ -51,7 +51,7 @@ On macOS with Homebrew, `brew install uv` does the same. Open a new terminal aft
 Clone the repository into a folder of your own, then let uv set it up:
 
 ```bash
-git clone <the repository address> arpenteur
+git clone https://github.com/alp78/arpenteur
 cd arpenteur
 uv sync
 ```
@@ -93,10 +93,10 @@ Several stages call a model: sorting companies into segments, the website resear
 
 **A Claude subscription**
 
-The subscription is used through the `claude` command, signed in once on this machine. It needs Node 18 or later.
+The subscription is used through the `claude` command, signed in once on this machine.
 
 ```bash
-npm install -g @anthropic-ai/claude-code
+curl -fsSL https://claude.ai/install.sh | bash
 claude
 ```
 

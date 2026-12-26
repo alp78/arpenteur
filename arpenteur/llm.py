@@ -472,7 +472,7 @@ class ClaudeCodeProvider:
                 raise RuntimeError(
                     f"{self.binary!r} is not installed, and llm.auth_mode is "
                     "'subscription'. Install it with:\n"
-                    "    npm install -g @anthropic-ai/claude-code\n"
+                    "    curl -fsSL https://claude.ai/install.sh | bash\n"
                     "then sign in with:  claude   (once, interactively)"
                 ) from exc
             except subprocess.TimeoutExpired as exc:
@@ -637,7 +637,7 @@ The two ways to pay draw on different accounts and are not interchangeable.
 
   A Claude subscription, which is the default and costs plan quota:
 
-      npm install -g @anthropic-ai/claude-code
+      curl -fsSL https://claude.ai/install.sh | bash
       claude            # once, to sign in
 
   Or API credit, which costs money per token:
@@ -666,7 +666,7 @@ def get_provider(settings: Any) -> Provider:
                 raise RuntimeError(
                     "llm.auth_mode is 'subscription' but the Claude Code CLI "
                     "is not installed. Install it with:\n"
-                    "    npm install -g @anthropic-ai/claude-code\n"
+                    "    curl -fsSL https://claude.ai/install.sh | bash\n"
                     "then sign in once by running: claude"
                     if not binary else
                     "llm.auth_mode is 'subscription' but no Claude sign-in was "

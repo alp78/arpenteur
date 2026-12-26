@@ -1,84 +1,188 @@
-# ARPENTEUR
+![Arpenteur](assets/logo.svg)
 
-Copyright (c) 2026 PERINGER. All rights reserved. See [LICENSE](LICENSE).
+# Arpenteur
 
-The arpenteur is the surveyor who paces out a territory parcel by parcel. This one surveys a market from the Swiss commercial register, ranks what it finds against your own brief, reaches the companies worth a conversation, and follows each client from the first meeting to the paid invoice. It runs on your own machine, on your own data, for one independent.
+**Prospecting and client management for the Swiss market, on your own computer.** Arpenteur reads the Swiss commercial register, sorts and ranks the companies it finds against your own criteria, and follows each client from the first meeting to the paid invoice. AI prepares the work. You decide who is contacted and what is sent.
 
-What the survey is for is configuration rather than code: the territory, the sector and segment vocabularies, what the research looks for and what the scoring reads all live under Settings, so the same tool serves a consultancy scouting for clients, a recruiter reading for hiring signals or an association looking for members.
+An *arpenteur* is the surveyor who paces out a territory parcel by parcel. This one surveys a market.
 
-## The parts
+- **Free and open source**, under the [Apache 2.0 licence](LICENSE)
+- **Runs on Windows, macOS and Linux**
+- **Your data stays in a database on your machine**, except for the text the AI has to read ([details](#where-your-data-goes))
 
-**Prospecting**
+## Who it is for
 
-- Companies, swept from the register by canton and legal form, then fetched one by one, sorted into your sectors and segments, researched on their own website, scored against your brief
-- The board of the companies you pursue, the officers behind them and the routes between them, the map of their establishments, and the reports
+Independents and small companies that sell to other companies in Switzerland. The territory, the sectors and the criteria are settings, so the same tool suits a consultant looking for clients, a recruiter reading hiring signals or an association looking for members.
 
-**Outreach**
+## How it works
 
-- Lists that keep one mailbox per firm and say why every other firm was left out
-- Campaigns sent in waves, each rendered, tested to you, approved and only then sent
-- Drafts, one proposed message per company for a person to read, never sent by themselves
-- Mail, read from your mailbox and matched to the company it came from
-
-**Clients**
-
-- The record of each engagement: projects, one timeline, the calendar, notes in Markdown
-- The dossier of what the client runs, the documents they send, a suggested approach priced from your rate card, and the vocabulary to revise before a meeting
-- Programmes, one endeavour across many companies, each at its own stage
-
-**Sales**
-
-- Quotes, versioned, and invoices with the Swiss QR payment part, a register and credit notes
-
-Every model call is reviewed by a person before it reaches a client, and the two places that send email are the only ones that can: a test keeps it so.
-
-## Starting
-
-Three things are needed from outside: Docker for the database, uv for Python, and either the `claude` command signed in to a Claude subscription or an API key. [The installation page](docs/install.md) covers Linux, macOS and Windows under WSL2.
-
-```bash
-git clone <the repository address> arpenteur
-cd arpenteur
-uv sync
-docker compose up -d
-cp .env.example .env
-uv run arpenteur init-db
-uv run arpenteur doctor --quick
-uv run arpenteur console
+```mermaid
+flowchart LR
+    A[(Commercial register)] --> B[Sort by activity<br/>AI]
+    B --> C[Read the website<br/>AI]
+    C --> D[Rank against<br/>your brief<br/>AI]
+    D --> E{You decide}
+    E -->|Pursue| F[Draft or campaign<br/>approved by you]
+    E -->|Leave out| G[Kept with the reason]
+    F --> H[Client file, quotes<br/>and QR invoices]
 ```
 
-The console answers at `http://127.0.0.1:8000`, on the machine itself only. The doctor names what a first run still needs; [the setup page](docs/setup.md) fills it in, section by section, and [the index of the manual](docs/index.md) has a ten-minute path to a first ranked list.
+1. **Survey.** Arpenteur lists the companies of the cantons and legal forms you choose, from the federal index of the register (Zefix).
+2. **Sorting.** AI reads the purpose each company registered and places it in your sectors and segments.
+3. **Research.** AI reads the company's own website and notes what it sells, the tools it uses and what argues against contacting it. This step costs about one franc per company when paid by use.
+4. **Ranking.** AI scores each company against the brief you wrote and shows its reasons.
+5. **Decision.** You review the ranking on a board. A message leaves only after you have read and approved it.
+6. **Follow-up.** Meetings, notes, documents, quotes and invoices with the Swiss QR payment part stay in the client's file.
 
-## The manual
+## Installation
 
-The manual is the folder `docs/`, read inside the console under Help, or in a terminal with `arpenteur help`:
+Allow about half an hour the first time. You will install three things, all free:
 
-- [Installation](docs/install.md), [setup](docs/setup.md) and [running it](docs/operations.md)
-- One guide per page of the console, under [docs/guide/](docs/index.md)
-- [The command reference](docs/cli.md), generated from the commands themselves
-- [The glossary](docs/glossary.md) and [the law](docs/legal.md)
-- [The design pages](docs/index.md), the reasoning behind the tool, with the measurements of the first deployment
+- **Docker**, which runs the database
+- **uv**, which installs Python and Arpenteur
+- **Claude Code**, which gives access to the AI with a paid Claude subscription. An Anthropic API key, billed by use, works instead.
 
-## Modules
+Start with the section for your system, then follow the common steps.
 
-Arpenteur is composed of five modules, each owning one PostgreSQL schema and its own numbered migrations:
+### Windows
 
-- scout: the survey, the officers, the scoring, the drafts, and the record of every state change
-- geo: the geocoding, the establishments, the map
-- clients: clients, projects, programmes, the timeline, notes, the dossier, mail, lists and campaigns
-- sales: the catalogue, rate cards, quotes, invoices, time entries
-- analytics: views over everything else, written to by nothing
+Arpenteur runs inside Ubuntu, a Linux system that Windows can install for you.
 
-Dependencies point one way, from sales to clients to scout, and a test reads the import graph and the database's constraint catalogue to keep it so. Modules meet on a page through named slots: the client page asks for its panels, and the geo module answers with the sites, the sales module with the quotes and invoices, without the page importing either. A module that is off in the configuration mounts no routes, draws no panels and has no schema. `arpenteur modules list` says what is installed and how far each schema has got.
+1. Open the Start menu, type `PowerShell`, right-click it and choose **Run as administrator**. Install Ubuntu, then restart the computer:
 
-## Tests
+   ```powershell
+   wsl --install
+   ```
+
+2. After the restart, Ubuntu opens and asks for a user name and a password of your choice.
+3. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it. In its settings, open **Resources**, then **WSL integration**, and turn on **Ubuntu**.
+4. In the **Ubuntu** window, install uv, then close the window and open Ubuntu again:
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+Type every command below in the Ubuntu window, never in PowerShell.
+
+### macOS
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it once.
+2. Open the **Terminal** application and install uv, then open a new Terminal window:
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+macOS may offer to install the command line developer tools the first time you use `git`. Accept, wait for the end, then repeat the command.
+
+### Linux
+
+1. Install Docker Engine and its Compose plugin by following [Docker's page for your distribution](https://docs.docker.com/engine/install/).
+2. Allow your account to use Docker, then log out and back in:
+
+   ```bash
+   sudo usermod -aG docker $USER
+   ```
+
+3. Install `git` and `curl` with your package manager, then uv. Open a new terminal afterwards:
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+### Common steps
+
+1. **Download Arpenteur.** uv installs the right Python and every component inside the folder.
+
+   ```bash
+   git clone https://github.com/alp78/arpenteur
+   cd arpenteur
+   uv sync
+   ```
+
+2. **Start the database.** The first start downloads about 400 MB.
+
+   ```bash
+   docker compose up -d
+   cp .env.example .env
+   uv run arpenteur init-db
+   ```
+
+   The last line ends with `ready` and the five modules. On a Mac with an Apple chip, Docker mentions a `linux/amd64` platform. The database works all the same.
+
+3. **Connect the AI.** Install Claude Code, then start it once to sign in through your browser. Type `/exit` to leave it.
+
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash
+   claude
+   ```
+
+   To pay by use instead, put an API key in the file `.env` as `ANTHROPIC_API_KEY`, then choose the key in the console under **Settings**, **Model access**.
+
+4. **Request access to the register.** Access is free. Write to zefix@bj.admin.ch with your name and what you survey. When the credentials arrive, put them in `.env` as `ZEFIX_USER` and `ZEFIX_PASSWORD`. You can explore and configure the application while you wait.
+
+5. **Open the console.**
+
+   ```bash
+   uv run arpenteur console
+   ```
+
+   Open <http://127.0.0.1:8000> in your browser. The home page lists what is still missing, each item with a link to its setting. Press Ctrl+C in the terminal to stop.
+
+### Your first ranked list
+
+1. Under **Settings**, tick your cantons and legal forms, then write your scoring brief from the example provided.
+2. On **Operations**, press **Sweep the register**, then **Fetch company detail** with a size of 250.
+3. Press **Sort into segments**, then **Score against the brief** with "only companies with website research" unticked.
+4. Open **Companies** and sort by fit.
+
+[The setup page](docs/setup.md) explains every setting, and [the manual](docs/index.md) has a guide for each page. The manual also opens inside the console, under **Help**.
+
+### Problems during installation
+
+- **`uv: command not found`**: open a new terminal window.
+- **`Cannot connect to the Docker daemon`**: start Docker Desktop and wait until it reports that it is running.
+- **`cannot connect to PostgreSQL`**: run `docker compose up -d` in the `arpenteur` folder.
+- **Anything else**: `uv run arpenteur doctor --quick` names each missing piece and where to set it.
+
+### Update and removal
+
+```bash
+git pull
+uv sync
+uv run arpenteur init-db
+```
+
+To remove Arpenteur, run `docker compose down -v` in its folder, then delete the folder. This erases the database, so [export it first](docs/operations.md) if you want to keep your data.
+
+## Where your data goes
+
+- **The database** runs on your machine and accepts connections from it alone. The console has no password for the same reason, so never open it to a network.
+- **The AI provider** receives the text it has to read: registered purposes, company files and, if you use those features, client documents. Read the provider's terms before you submit confidential documents.
+- **The federal address search** receives the addresses to place on the map.
+
+Prospecting involves personal data and unsolicited e-mail, which Swiss law regulates. Read [the legal page](docs/legal.md) before your first campaign.
+
+## For developers
+
+Arpenteur is a Python application with PostgreSQL and PostGIS, a FastAPI console and about 1,790 automated tests. Its five modules each own one database schema and their own migrations:
+
+- **scout**: the survey, the officers, the scoring and the drafts
+- **geo**: the establishments and the map
+- **clients**: clients, projects, notes, mail, lists and campaigns
+- **sales**: rate cards, quotes, invoices and time entries
+- **analytics**: read-only views over the other four
+
+Dependencies point one way, from sales to clients to scout, and a test keeps it so. A module turned off in `arpenteur.toml` has no pages and no tables.
 
 ```bash
 uv run pytest
 ```
 
-The suite needs the database container and no credential: the register client runs on recorded fixtures, the model stages on a fake provider, the address stage on a fake HTTP client that records every URL it asked for. Without the container, every test that needs the database skips, and a suite that finishes in a second has skipped them all.
+The tests need the database container and no account: the register, the AI and the web are replaced by recorded or simulated answers. Without the container, the tests that need the database are skipped. [The design pages](docs/index.md) give the reasons behind each choice, and [the command reference](docs/cli.md) lists every command.
 
-## Licence
+## Licence and author
 
-Proprietary, all rights reserved, as stated in [LICENSE](LICENSE). The tool reads public registers and third-party services under their own terms; [the legal page](docs/legal.md) says which, and what stays the operator's decision.
+Arpenteur is published under the [Apache 2.0 licence](LICENSE). You may use, change and redistribute it, companies included, as long as you keep the copyright notice and the [NOTICE](NOTICE) file. The software comes without warranty.
+
+Designed and developed by [PERINGER](https://peringer.ch), IT services in French-speaking Switzerland: data platforms, AI and custom software.
