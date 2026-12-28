@@ -17,6 +17,8 @@ An *arpenteur* is the surveyor who paces out a territory parcel by parcel. This 
 - **Runs on Windows, macOS and Linux**
 - **Your data stays in a database on your machine**, except for the text the AI has to read ([details](#where-your-data-goes))
 
+![The Arpenteur companies page: fictional companies with their sector, segment, fit score and pipeline state](docs/screenshots/companies.png)
+
 ## Who it is for
 
 Independents and small companies that sell to other companies in Switzerland. The territory, the sectors and the criteria are settings, so the same tool suits a consultant looking for clients, a recruiter reading hiring signals or an association looking for members.
@@ -40,6 +42,24 @@ flowchart LR
 4. **Ranking.** AI scores each company against the brief you wrote and shows its reasons.
 5. **Decision.** You review the ranking on a board. A message leaves only after you have read and approved it.
 6. **Follow-up.** Meetings, notes, documents, quotes and invoices with the Swiss QR payment part stay in the client's file.
+
+## The console
+
+One local web console holds the whole path, from the survey to the invoice. Its pages are grouped by task: prospecting, outreach, clients, sales and system. Every company and person in these screenshots is fictional.
+
+| | |
+|---|---|
+| **Companies**, the survey ranked against your brief<br/>![Companies](docs/screenshots/companies.png) | **Company**, the score with its reasons and a draft opening line<br/>![Company](docs/screenshots/company.png) |
+| **Board**, each company being worked and its next step<br/>![Board](docs/screenshots/board.png) | **Map**, the establishments by score band on the federal map<br/>![Map](docs/screenshots/map.jpg) |
+| **Client**, the projects, the record and the dossier<br/>![Client](docs/screenshots/client.png) | **Programme**, the members of a campaign stage by stage<br/>![Programme](docs/screenshots/programme.png) |
+| **Calendar**, meetings and deadlines and nothing else<br/>![Calendar](docs/screenshots/calendar.png) | **Quotes**, each offer with its state and its total<br/>![Quotes](docs/screenshots/quotes.png) |
+
+The console follows the light or dark theme of the system, and its pages stay usable on a phone.
+
+<p>
+  <img src="docs/screenshots/board-dark.png" alt="The board in the dark theme" width="66%" />
+  <img src="docs/screenshots/companies-phone.png" alt="The companies page on a phone" width="22%" />
+</p>
 
 ## Installation
 
