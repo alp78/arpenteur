@@ -2,6 +2,7 @@
 
 # Arpenteur
 
+[![Test](https://github.com/alp78/arpenteur/actions/workflows/test.yml/badge.svg)](https://github.com/alp78/arpenteur/actions/workflows/test.yml)
 [![Licence](https://img.shields.io/badge/licence-Apache_2.0-6E1C1C)](LICENSE)
 ![Python](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Falp78%2Farpenteur%2Fmain%2Fpyproject.toml&logo=python&logoColor=white)
 ![Windows, macOS and Linux](https://img.shields.io/badge/platforms-Windows_%7C_macOS_%7C_Linux-8A6A3A)
