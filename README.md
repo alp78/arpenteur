@@ -70,6 +70,7 @@ One local web console holds the whole path, from the survey to the invoice. Its 
 | **Board**, each company being worked and its next step<br/>![Board](docs/screenshots/board.png) | **Map**, the establishments by score band on the federal map<br/>![Map](docs/screenshots/map.jpg) |
 | **Client**, the projects, the record and the dossier<br/>![Client](docs/screenshots/client.png) | **Programme**, the members of a campaign stage by stage<br/>![Programme](docs/screenshots/programme.png) |
 | **Calendar**, meetings and deadlines and nothing else<br/>![Calendar](docs/screenshots/calendar.png) | **Quotes**, each offer with its state and its total<br/>![Quotes](docs/screenshots/quotes.png) |
+| **Quote**, the lines of one offer, movable until it is sent<br/>![Quote](docs/screenshots/quote.png) | |
 
 The console follows the light or dark theme of the system, and its pages stay usable on a phone.
 
