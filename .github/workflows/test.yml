@@ -1,0 +1,37 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      # The database of docker-compose.yml, on the port the code expects.
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: arpenteur
+          POSTGRES_USER: arpenteur
+          POSTGRES_PASSWORD: arpenteur
+          POSTGRES_INITDB_ARGS: "--locale=C.UTF-8 --encoding=UTF8"
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U arpenteur -d arpenteur"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v9.0.0
+      - run: uv sync --frozen
+      # Without a database the suite skips the tests that need one and still
+      # passes, so prove it is reachable before trusting a green run.
+      - run: uv run --frozen python -c "from arpenteur.kernel import db; db.connect(db.dsn()).close()"
+      - run: uv run --frozen pytest
