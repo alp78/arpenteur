@@ -30,8 +30,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v9.0.0
+      # The runner's own pg_dump and pg_restore are newer than the server, and
+      # a dump taken by a newer client does not restore into PostgreSQL 16.
+      # Put the tools of the database image first on the PATH instead.
+      - name: Use the client tools of the database image
+        run: |
+          mkdir -p "$RUNNER_TEMP/pg16"
+          for tool in pg_dump pg_restore; do
+            printf '#!/bin/sh\nexec docker run --rm -i --network host postgis/postgis:16-3.4 %s "$@"\n' "$tool" > "$RUNNER_TEMP/pg16/$tool"
+            chmod +x "$RUNNER_TEMP/pg16/$tool"
+          done
+          echo "$RUNNER_TEMP/pg16" >> "$GITHUB_PATH"
+      - run: pg_dump --version && pg_restore --version
       - run: uv sync --frozen
       # Without a database the suite skips the tests that need one and still
       # passes, so prove it is reachable before trusting a green run.
       - run: uv run --frozen python -c "from arpenteur.kernel import db; db.connect(db.dsn()).close()"
-      - run: uv run --frozen pytest
+      - run: uv run --frozen pytest -rs
