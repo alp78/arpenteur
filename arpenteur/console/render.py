@@ -276,7 +276,13 @@ STYLESHEET = """
   .vh { position:absolute; width:1px; height:1px; overflow:hidden;
         clip-path:inset(50%); white-space:nowrap; }
   .sort-cell { width:1%; white-space:nowrap; padding-right:0; }
-  tr.sort-item { cursor:default; }
+  /* The same classes on a table keep the table. Laid out as the boxes above,
+     the rows stop lining their cells up under the header: each line of a
+     quote sat in a box of its own at the left, with Qty, Price and Amount
+     headed two columns further right. */
+  tbody.sort-list { display:table-row-group; }
+  tr.sort-item { display:table-row; border:0; border-radius:0; padding:0;
+                 background:transparent; cursor:default; }
   tr.sort-item.carried { opacity:.5; outline:2px dashed var(--accent);
                          outline-offset:-2px; }
   .sort-ctl { display:flex; gap:2px; flex:0 0 auto; align-items:center; }

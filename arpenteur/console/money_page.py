@@ -850,12 +850,23 @@ def _issuer_block(issuer: IssuerConfig) -> str:
 
 
 def _addressee(name: str, address: dict[str, Any] | None) -> str:
-    lines = [esc(name)]
-    for key in ("street", "houseNumber", "swissZipCode", "town", "city"):
-        value = (address or {}).get(key)
-        if value:
-            lines.append(esc(str(value)))
-    return f'<div class="addressee">{"<br>".join(lines)}</div>'
+    """The name and the address the way an envelope carries them.
+
+    The register holds the street, the number, the postcode and the town as
+    four fields. Printing one field per line put the number under the street
+    and the town under the postcode, which is not an address anybody writes.
+    """
+    held = address or {}
+
+    def text(key: str) -> str:
+        return str(held.get(key) or "").strip()
+
+    lines = [
+        esc(name),
+        esc(f"{text('street')} {text('houseNumber')}".strip()),
+        esc(f"{text('swissZipCode')} {text('town') or text('city')}".strip()),
+    ]
+    return f'<div class="addressee">{"<br>".join(line for line in lines if line)}</div>'
 
 
 def _doc_lines(lines: list[Row], row: Row, currency: str) -> str:

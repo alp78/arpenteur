@@ -1444,3 +1444,39 @@ def test_time_with_no_hours_or_a_bad_date_is_refused_in_red(db_path, build_setti
                  {"occurred_on": "2026-10-13", "hours": "abc"}):
         reply = client.post(f"/project/{project_id}/time", data=data, follow_redirects=False)
         assert "error=Nothing%20logged" in reply.headers["location"], data
+
+
+# --- on screen and on paper ---------------------------------------------------------
+
+
+def test_the_lines_of_a_document_stay_a_table():
+    """The reorder classes lay a list out as boxes. On a table they must not:
+    a row drawn as a box stops lining its cells up under Qty, Price and Amount."""
+    from arpenteur.console import render
+
+    assert "tbody.sort-list { display:table-row-group; }" in render.STYLESHEET
+    assert "tr.sort-item { display:table-row;" in render.STYLESHEET
+
+
+def test_a_printed_address_reads_as_an_envelope_does():
+    """The street with its number, then the postcode with the town. Each field
+    of the register used to take a line of its own."""
+    from arpenteur.console import money_page
+
+    block = money_page._addressee("Clinique vétérinaire des Tilleuls Sàrl", {
+        "street": "Rue des Tilleuls", "houseNumber": "9",
+        "swissZipCode": "1110", "city": "Morges",
+    })
+    assert block == (
+        '<div class="addressee">Clinique vétérinaire des Tilleuls Sàrl'
+        "<br>Rue des Tilleuls 9<br>1110 Morges</div>"
+    )
+
+
+def test_a_printed_address_leaves_out_what_is_not_held():
+    from arpenteur.console import money_page
+
+    assert money_page._addressee("Atelier", None) == '<div class="addressee">Atelier</div>'
+    # A hand-entered site says `town`, the register says `city`. One town, once.
+    both = money_page._addressee("Atelier", {"town": "Sion", "city": "Sion"})
+    assert both == '<div class="addressee">Atelier<br>Sion</div>'
