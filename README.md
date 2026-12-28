@@ -9,17 +9,17 @@
 ![PostgreSQL with PostGIS](https://img.shields.io/badge/PostgreSQL-PostGIS-4169E1?logo=postgresql&logoColor=white)
 ![Swiss commercial register](https://img.shields.io/badge/source-Swiss_commercial_register-D9A441)
 
-**Prospecting and client management for the Swiss market, on your own computer.** Arpenteur reads the Swiss commercial register, sorts and ranks the companies it finds against your own criteria, and follows each client from the first meeting to the paid invoice. AI prepares the work. You decide who is contacted and what is sent.
+Arpenteur is a prospecting and client management application for the Swiss market, on your own computer. It reads the Swiss commercial register, sorts and ranks the companies it finds against your own criteria, and follows each client from the first meeting to the paid invoice. AI prepares the work. You decide who is contacted and what is sent.
 
 An *arpenteur* is the surveyor who paces out a territory parcel by parcel. This one surveys a market.
 
-- **Free and open source**, under the [Apache 2.0 licence](LICENSE)
-- **Runs on Windows, macOS and Linux**
-- **Your data stays in a database on your machine**, except for the text the AI has to read ([details](#where-your-data-goes))
+- **Free and open source:** the code is published under the [Apache 2.0 licence](LICENSE).
+- **Windows, macOS and Linux:** the installation has a section for each system.
+- **Data on your machine:** the database is local, and only the text the AI has to read leaves it ([details](#where-your-data-goes)).
 
 ![The Arpenteur companies page: fictional companies with their sector, segment, fit score and pipeline state](docs/screenshots/companies.png)
 
-## Who it is for
+## Intended users
 
 Independents and small companies that sell to other companies in Switzerland. The territory, the sectors and the criteria are settings, so the same tool suits a consultant looking for clients, a recruiter reading hiring signals or an association looking for members.
 
@@ -36,12 +36,29 @@ flowchart LR
     F --> H[Client file, quotes<br/>and QR invoices]
 ```
 
-1. **Survey.** Arpenteur lists the companies of the cantons and legal forms you choose, from the federal index of the register (Zefix).
-2. **Sorting.** AI reads the purpose each company registered and places it in your sectors and segments.
-3. **Research.** AI reads the company's own website and notes what it sells, the tools it uses and what argues against contacting it. This step costs about one franc per company when paid by use.
-4. **Ranking.** AI scores each company against the brief you wrote and shows its reasons.
-5. **Decision.** You review the ranking on a board. A message leaves only after you have read and approved it.
-6. **Follow-up.** Meetings, notes, documents, quotes and invoices with the Swiss QR payment part stay in the client's file.
+1. **Survey**
+
+   Arpenteur lists the companies of the cantons and legal forms you choose, from the federal index of the register (Zefix).
+
+2. **Sorting**
+
+   AI reads the purpose each company registered and places it in your sectors and segments.
+
+3. **Research**
+
+   AI reads the company's own website and notes what it sells, the tools it uses and what argues against contacting it. This step costs about one franc per company when paid by use.
+
+4. **Ranking**
+
+   AI scores each company against the brief you wrote and shows its reasons.
+
+5. **Decision**
+
+   You review the ranking on a board. A message leaves only after you have read and approved it.
+
+6. **Follow-up**
+
+   Meetings, notes, documents, quotes and invoices with the Swiss QR payment part stay in the client's file.
 
 ## The console
 
@@ -65,9 +82,11 @@ The console follows the light or dark theme of the system, and its pages stay us
 
 Allow about half an hour the first time. You will install three things, all free:
 
-- **Docker**, which runs the database
-- **uv**, which installs Python and Arpenteur
-- **Claude Code**, which gives access to the AI with a paid Claude subscription. An Anthropic API key, billed by use, works instead.
+- **Docker:** runs the database
+- **uv:** installs Python and Arpenteur
+- **Claude Code:** gives access to the AI with a paid Claude subscription
+
+An Anthropic API key, billed by use, can replace Claude Code.
 
 Start with the section for your system, then follow the common steps.
 
@@ -119,7 +138,9 @@ macOS may offer to install the command line developer tools the first time you u
 
 ### Common steps
 
-1. **Download Arpenteur.** uv installs the right Python and every component inside the folder.
+1. **Download Arpenteur**
+
+   uv installs the right Python and every component inside the folder.
 
    ```bash
    git clone https://github.com/alp78/arpenteur
@@ -127,7 +148,9 @@ macOS may offer to install the command line developer tools the first time you u
    uv sync
    ```
 
-2. **Start the database.** The first start downloads about 400 MB.
+2. **Start the database**
+
+   The first start downloads about 400 MB.
 
    ```bash
    docker compose up -d
@@ -137,7 +160,9 @@ macOS may offer to install the command line developer tools the first time you u
 
    The last line ends with `ready` and the five modules. On a Mac with an Apple chip, Docker mentions a `linux/amd64` platform. The database works all the same.
 
-3. **Connect the AI.** Install Claude Code, then start it once to sign in through your browser. Type `/exit` to leave it.
+3. **Connect the AI**
+
+   Install Claude Code, then start it once to sign in through your browser. Type `/exit` to leave it.
 
    ```bash
    curl -fsSL https://claude.ai/install.sh | bash
@@ -146,9 +171,11 @@ macOS may offer to install the command line developer tools the first time you u
 
    To pay by use instead, put an API key in the file `.env` as `ANTHROPIC_API_KEY`, then choose the key in the console under **Settings**, **Model access**.
 
-4. **Request access to the register.** Access is free. Write to zefix@bj.admin.ch with your name and what you survey. When the credentials arrive, put them in `.env` as `ZEFIX_USER` and `ZEFIX_PASSWORD`. You can explore and configure the application while you wait.
+4. **Request access to the register**
 
-5. **Open the console.**
+   Access is free. Write to zefix@bj.admin.ch with your name and what you survey. When the credentials arrive, put them in `.env` as `ZEFIX_USER` and `ZEFIX_PASSWORD`. You can explore and configure the application while you wait.
+
+5. **Open the console**
 
    ```bash
    uv run arpenteur console
@@ -167,10 +194,10 @@ macOS may offer to install the command line developer tools the first time you u
 
 ### Problems during installation
 
-- **`uv: command not found`**: open a new terminal window.
-- **`Cannot connect to the Docker daemon`**: start Docker Desktop and wait until it reports that it is running.
-- **`cannot connect to PostgreSQL`**: run `docker compose up -d` in the `arpenteur` folder.
-- **Anything else**: `uv run arpenteur doctor --quick` names each missing piece and where to set it.
+- **`uv: command not found`:** open a new terminal window.
+- **`Cannot connect to the Docker daemon`:** start Docker Desktop and wait until it reports that it is running.
+- **`cannot connect to PostgreSQL`:** run `docker compose up -d` in the `arpenteur` folder.
+- **Anything else:** `uv run arpenteur doctor --quick` names each missing piece and where to set it.
 
 ### Update and removal
 
@@ -184,9 +211,19 @@ To remove Arpenteur, run `docker compose down -v` in its folder, then delete the
 
 ## Where your data goes
 
-- **The database** runs on your machine and accepts connections from it alone. The console has no password for the same reason, so never open it to a network.
-- **The AI provider** receives the text it has to read: registered purposes, company files and, if you use those features, client documents. Read the provider's terms before you submit confidential documents.
-- **The federal address search** receives the addresses to place on the map.
+**The database**
+
+- It runs on your machine and accepts connections from it alone.
+- The console has no password for the same reason, so never open it to a network.
+
+**The AI provider**
+
+- It receives the text it has to read: registered purposes, company files and, if you use those features, client documents.
+- Read the provider's terms before you submit confidential documents.
+
+**The federal address search**
+
+- It receives the addresses to place on the map.
 
 Prospecting involves personal data and unsolicited e-mail, which Swiss law regulates. Read [the legal page](docs/legal.md) before your first campaign.
 
@@ -194,11 +231,11 @@ Prospecting involves personal data and unsolicited e-mail, which Swiss law regul
 
 Arpenteur is a Python application with PostgreSQL and PostGIS, a FastAPI console and about 1,790 automated tests. Its five modules each own one database schema and their own migrations:
 
-- **scout**: the survey, the officers, the scoring and the drafts
-- **geo**: the establishments and the map
-- **clients**: clients, projects, notes, mail, lists and campaigns
-- **sales**: rate cards, quotes, invoices and time entries
-- **analytics**: read-only views over the other four
+- **scout:** the survey, the officers, the scoring and the drafts
+- **geo:** the establishments and the map
+- **clients:** clients, projects, notes, mail, lists and campaigns
+- **sales:** rate cards, quotes, invoices and time entries
+- **analytics:** read-only views over the other four
 
 Dependencies point one way, from sales to clients to scout, and a test keeps it so. A module turned off in `arpenteur.toml` has no pages and no tables.
 
