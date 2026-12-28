@@ -2,6 +2,12 @@
 
 # Arpenteur
 
+[![Licence](https://img.shields.io/badge/licence-Apache_2.0-6E1C1C)](LICENSE)
+![Python](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Falp78%2Farpenteur%2Fmain%2Fpyproject.toml&logo=python&logoColor=white)
+![Windows, macOS and Linux](https://img.shields.io/badge/platforms-Windows_%7C_macOS_%7C_Linux-8A6A3A)
+![PostgreSQL with PostGIS](https://img.shields.io/badge/PostgreSQL-PostGIS-4169E1?logo=postgresql&logoColor=white)
+![Swiss commercial register](https://img.shields.io/badge/source-Swiss_commercial_register-D9A441)
+
 **Prospecting and client management for the Swiss market, on your own computer.** Arpenteur reads the Swiss commercial register, sorts and ranks the companies it finds against your own criteria, and follows each client from the first meeting to the paid invoice. AI prepares the work. You decide who is contacted and what is sent.
 
 An *arpenteur* is the surveyor who paces out a territory parcel by parcel. This one surveys a market.
