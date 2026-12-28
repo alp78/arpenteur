@@ -476,6 +476,86 @@ def test_a_missing_binary_says_how_to_fix_it(monkeypatch):
     assert "ARPENTEUR_PG_DUMP" in str(caught.value)
 
 
+def _tools_here(monkeypatch, *, on_path: str = "", in_container: str = "") -> None:
+    """A machine whose PATH and whose container hold these versions of the tools.
+
+    An empty version means the tool is not there. Nothing real is run: the
+    lookup only ever asks a binary for its version.
+    """
+    import subprocess
+
+    def which(name, *_a, **_k):
+        if name == "docker":
+            return "/usr/bin/docker" if in_container else None
+        return f"/usr/bin/{name}" if on_path else None
+
+    def run(command, **_k):
+        borrowed = command[0].endswith("docker")
+        name = command[-2].rsplit("/", 1)[-1]
+        version = in_container if borrowed else on_path
+        return subprocess.CompletedProcess(
+            command, 0, stdout=f"{name} (PostgreSQL) {version} (Debian {version}-1)\n", stderr="",
+        )
+
+    monkeypatch.delenv("ARPENTEUR_PG_DUMP", raising=False)
+    monkeypatch.delenv("ARPENTEUR_PG_RESTORE", raising=False)
+    monkeypatch.setattr(workspace.shutil, "which", which)
+    monkeypatch.setattr(workspace.subprocess, "run", run)
+
+
+def test_a_client_of_the_servers_own_version_is_taken_from_the_path(monkeypatch):
+    _tools_here(monkeypatch, on_path="16.4", in_container="16.4")
+    tool = workspace._tool("pg_dump", server=16)
+    assert tool.command == ["/usr/bin/pg_dump"]
+    assert tool.in_container is False
+
+
+@pytest.mark.parametrize("name", ["pg_dump", "pg_restore"])
+def test_a_newer_client_on_the_path_gives_way_to_the_containers_own(monkeypatch, name):
+    """What a Linux distribution ships next to the PostgreSQL 16 container.
+
+    The first binary found used to win. A newer `pg_restore` then set a
+    parameter the server did not know and the import failed part-way, after
+    the database had been dropped.
+    """
+    _tools_here(monkeypatch, on_path="18.1", in_container="16.4")
+    tool = workspace._tool(name, server=16)
+    assert tool.command == ["/usr/bin/docker", "exec", "-i", "arpenteur-db", name]
+    assert tool.in_container is True
+
+
+def test_a_newer_client_with_nothing_to_borrow_refuses_and_says_what_to_do(monkeypatch):
+    _tools_here(monkeypatch, on_path="18.1")
+    with pytest.raises(workspace.WorkspaceError) as caught:
+        workspace._tool("pg_restore", server=16)
+    said = str(caught.value)
+    assert "pg_restore 18 on the PATH" in said
+    assert "PostgreSQL 16" in said
+    assert "ARPENTEUR_PG_RESTORE" in said
+
+
+def test_an_older_pg_restore_may_fill_a_newer_server_and_an_older_pg_dump_may_not(
+    monkeypatch,
+):
+    _tools_here(monkeypatch, on_path="16.4")
+    assert workspace._tool("pg_restore", server=17).command == ["/usr/bin/pg_restore"]
+    with pytest.raises(workspace.WorkspaceError) as caught:
+        workspace._tool("pg_dump", server=17)
+    assert "server's own major version" in str(caught.value)
+
+
+def test_a_server_that_does_not_say_its_version_leaves_the_path_first(monkeypatch):
+    _tools_here(monkeypatch, on_path="18.1", in_container="16.4")
+    assert workspace._tool("pg_restore").command == ["/usr/bin/pg_restore"]
+
+
+def test_the_major_version_is_read_from_a_tool_and_from_a_server():
+    assert workspace._major("pg_dump (PostgreSQL) 16.4 (Debian 16.4-1.pgdg110+2)") == 16
+    assert workspace._major("16.4 (Debian 16.4-1.pgdg110+2)") == 16
+    assert workspace._major("18beta1") == 18
+    assert workspace._major("") is None
+
+
 
 def test_every_counted_table_exists(pg_url):
     """A name spelt wrongly is skipped, not reported, so it must be impossible.

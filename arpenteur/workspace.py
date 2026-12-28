@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import zipfile
@@ -189,20 +190,84 @@ class Tool:
         return f"{head}@127.0.0.1:5432/{database}"
 
 
-def _tool(name: str, *, container: str = "arpenteur-db") -> Tool:
-    """`pg_dump` or `pg_restore`, wherever this machine keeps it.
+def _major(text: str) -> int | None:
+    """The major version in `pg_dump (PostgreSQL) 16.4 (Debian ...)` or `16.4`."""
+    found = re.search(r"\d+", text or "")
+    return int(found.group()) if found else None
+
+
+def _fits(name: str, tool: int | None, server: int | None) -> bool:
+    """Whether a tool of this major version can serve a server of that one.
+
+    `pg_dump` refuses a server newer than itself, and what a newer one writes
+    cannot be read back by the server's own `pg_restore`, so only the server's
+    major version is safe. `pg_restore` may be older than the server and not
+    newer: from version 17 it sets `transaction_timeout`, a parameter
+    PostgreSQL 16 does not know, and under `--single-transaction` that one
+    refusal undoes the whole restore. A version that could not be read is
+    given the benefit of the doubt, as every version was before 28.12.2026.
+    """
+    if tool is None or server is None:
+        return True
+    return tool == server if name == "pg_dump" else tool <= server
+
+
+def _server_major(url: str) -> int | None:
+    """The major version of the server behind `url`, or None when it will not say.
+
+    Asked of the maintenance database when the target does not exist yet,
+    which is what the first import on a new machine meets.
+    """
+    import psycopg
+
+    base, _, _name = url.rpartition("/")
+    for target in (url, f"{base}/postgres"):
+        try:
+            conn = psycopg.connect(target, autocommit=True)
+        except psycopg.OperationalError:
+            continue
+        try:
+            row = conn.execute("SHOW server_version_num").fetchone()
+            return int(row[0]) // 10000
+        finally:
+            conn.close()
+    return None
+
+
+def _tool(
+    name: str, *, container: str = "arpenteur-db", server: int | None = None,
+) -> Tool:
+    """`pg_dump` or `pg_restore`, wherever this machine keeps one that fits.
 
     Looked for on the PATH first and in the running container second. A
     desktop build bundles its own server and therefore its own binaries, so
     the PATH branch is the one with a future; the container branch is what
     makes this work today on a machine that only ever had Docker.
+
+    `server` is the major version of the server the tool will talk to. A Linux
+    distribution ships whichever client is current, which is soon newer than
+    the PostgreSQL 16 the container runs, and the first binary found was then
+    the wrong one: the restore failed after the database had been dropped.
+    With the version known, a binary that does not fit is passed over, the
+    container's own is borrowed in its place, and when nothing fits the
+    refusal comes here, before anything is touched. An override is taken at
+    its word.
     """
     override = os.environ.get(f"ARPENTEUR_{name.upper()}")
     if override:
         return Tool([override], False)
+    passed_over: list[str] = []
     found = shutil.which(name)
     if found:
-        return Tool([found], False)
+        version = None
+        if server is not None:
+            asked = subprocess.run(  # noqa: S603
+                [found, "--version"], capture_output=True, text=True, check=False,
+            )
+            version = _major(asked.stdout) if asked.returncode == 0 else None
+        if _fits(name, version, server):
+            return Tool([found], False)
+        passed_over.append(f"{name} {version} on the PATH")
     docker = shutil.which("docker")
     if docker:
         probe = subprocess.run(  # noqa: S603
@@ -210,7 +275,23 @@ def _tool(name: str, *, container: str = "arpenteur-db") -> Tool:
             capture_output=True, text=True, check=False,
         )
         if probe.returncode == 0:
-            return Tool([docker, "exec", "-i", container, name], True)
+            version = _major(probe.stdout)
+            if _fits(name, version, server):
+                return Tool([docker, "exec", "-i", container, name], True)
+            passed_over.append(f"{name} {version} in the {container} container")
+    if passed_over:
+        rule = (
+            "pg_dump has to be of the server's own major version."
+            if name == "pg_dump"
+            else "pg_restore may not be newer than the server."
+        )
+        raise WorkspaceError(
+            f"no {name} here fits the server, which runs PostgreSQL {server}: "
+            f"found {' and '.join(passed_over)}. {rule} Start the {container} "
+            f"container so that its own {name} can be borrowed, install the "
+            f"PostgreSQL {server} client tools, or set ARPENTEUR_{name.upper()} "
+            f"to the right binary."
+        )
     raise WorkspaceError(
         f"{name} was not found on the PATH, and no {container} container is "
         f"running to borrow it from. Install the PostgreSQL client tools, or "
@@ -379,7 +460,7 @@ def export(
 
     dump = out.with_suffix(out.suffix + ".tmp-dump")
     try:
-        tool = _tool("pg_dump")
+        tool = _tool("pg_dump", server=_major(facts["version"]))
         with dump.open("wb") as sink:
             _run(
                 [*tool.command, "--dbname", tool.dsn(url), "--format=custom",
@@ -619,7 +700,7 @@ def import_(
         # is how a machine without `pg_restore`, or a truncated archive, ends
         # up with an empty database and an exception instead of the data it
         # started with.
-        tool = _tool("pg_restore")
+        tool = _tool("pg_restore", server=_server_major(url))
         base = att.root_for(settings.data_dir)
         members = _members_in(zf, ATTACHMENTS, base) if with_attachments else []
         if with_attachments:
